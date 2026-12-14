@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { QueryResponseData, ResponseMeta, VisualizationKind } from '../types';
-import { chartToPngBlob } from '../utils/chartImage';
+import { chartToPngBlob, downloadBlob } from '../utils/chartImage';
 import { toCsv, toTsv } from '../utils/data';
 import { ChartView } from './ChartView';
 import { CopyButton } from './CopyButton';
@@ -16,11 +16,20 @@ export function ResultView({ data, meta }: { data: QueryResponseData; meta: Resp
   const chartRef = useRef<HTMLDivElement>(null);
   const metric = result.columns.find((c) => c.type === 'number' && c.name === viz.chart?.valueKey) ?? result.columns.find((c) => c.type === 'number');
 
-  const copyChartImage = async () => {
+  const copyChartImage = async (): Promise<'downloaded' | void> => {
     if (!chartRef.current) throw new Error('No chart');
-    const blob = await chartToPngBlob(chartRef.current);
-    if (typeof ClipboardItem === 'undefined' || !navigator.clipboard.write) throw new Error('Image clipboard unsupported');
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    // Hand the clipboard a promise right away so the click's user-gesture permission is not lost
+    // while the image renders (required by Safari/Firefox, harmless in Chrome).
+    const blobPromise = chartToPngBlob(chartRef.current);
+    blobPromise.catch(() => undefined);
+    try {
+      if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) throw new Error('Image clipboard unsupported');
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+    } catch {
+      // Clipboard refused the image: give the user the PNG as a file instead.
+      downloadBlob(await blobPromise, 'chart.png');
+      return 'downloaded';
+    }
   };
 
   const chartHint = viz.chart;
