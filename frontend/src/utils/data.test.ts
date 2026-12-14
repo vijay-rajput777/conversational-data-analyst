@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pivotForChart, toCsv } from './data';
+import { formatValue, pivotForChart, toCsv } from './data';
 
 describe('toCsv', () => {
   it('escapes quotes/commas and neutralises formulas', () => {
@@ -19,5 +19,16 @@ describe('pivotForChart', () => {
     );
     expect(series).toEqual(['Retail', 'SME']);
     expect(data).toEqual([{ month: '2026-01', Retail: 5, SME: 2 }, { month: '2026-02', Retail: 7, SME: 0 }]);
+  });
+});
+
+describe('formatValue', () => {
+  it('adds the rupee symbol and percent sign for display only', () => {
+    expect(formatValue(1234567.5, 'currency')).toBe('₹12,34,567.5');
+    expect(formatValue(18.25, 'percent')).toBe('18.25%');
+    expect(formatValue(1200)).toBe('1,200');
+  });
+  it('leaves copied CSV as raw numbers', () => {
+    expect(toCsv([{ name: 'a', label: 'A', type: 'number', unit: 'currency' }], [{ a: 1500 }])).toBe('A\n1500');
   });
 });

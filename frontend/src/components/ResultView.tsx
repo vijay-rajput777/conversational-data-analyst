@@ -38,7 +38,7 @@ export function ResultView({ data, meta }: { data: QueryResponseData; meta: Resp
         </div>
       )}
 
-      {view === 'kpi' && metric && <KpiCard label={metric.label} value={(result.rows[0]?.[metric.name] as number | null | undefined) ?? null} suffix={metric.label.includes('%') ? '%' : ''} />}
+      {view === 'kpi' && metric && <KpiCard label={metric.label} value={(result.rows[0]?.[metric.name] as number | null | undefined) ?? null} unit={metric.unit} />}
       {view === 'table' && <DataTable columns={result.columns} rows={result.rows} />}
       {(view === 'bar' || view === 'line') && chartHint && <ChartView ref={chartRef} kind={view} rows={result.rows} hint={chartHint} columns={result.columns} />}
       {result.truncated && <p className="muted">Results were truncated to the row limit.</p>}

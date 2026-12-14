@@ -1,5 +1,5 @@
 import type { ResultColumn, Row } from '../types';
-import { formatNumber } from '../utils/data';
+import { formatValue } from '../utils/data';
 
 export function DataTable({ columns, rows }: { columns: ResultColumn[]; rows: Row[] }) {
   if (rows.length === 0) return <p className="muted">No rows returned.</p>;
@@ -14,7 +14,7 @@ export function DataTable({ columns, rows }: { columns: ResultColumn[]; rows: Ro
             <tr key={i}>
               {columns.map((c) => {
                 const v = r[c.name];
-                return <td key={c.name} className={c.type === 'number' ? 'num' : ''}>{typeof v === 'number' ? formatNumber(v) : (v ?? '—')}</td>;
+                return <td key={c.name} className={c.type === 'number' ? 'num' : ''}>{typeof v === 'number' ? formatValue(v, c.unit) : (v ?? '—')}</td>;
               })}
             </tr>
           ))}

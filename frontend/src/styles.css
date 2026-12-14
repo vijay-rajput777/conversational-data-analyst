@@ -39,3 +39,5 @@ pre { white-space: pre-wrap; word-break: break-word; background: #111827; color:
 .composer { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 12px 0 16px; background: #f3f4f6; }
 .composer input { flex: 1; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 1rem; }
 .empty { text-align: center; margin-top: 40px; }
+
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

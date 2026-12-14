@@ -25,7 +25,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<{ data: T; 
   return { data: body.data, meta: body.meta };
 }
 
-export const askQuestion = (question: string) =>
-  request<QueryResponseData>('/api/query', { method: 'POST', body: JSON.stringify({ question }) });
+export const askQuestion = (question: string, previousSpec?: unknown) =>
+  request<QueryResponseData>('/api/query', {
+    method: 'POST',
+    body: JSON.stringify(previousSpec === undefined ? { question } : { question, previousSpec }),
+  });
 
 export const getDatasets = () => request<DatasetsData>('/api/datasets');

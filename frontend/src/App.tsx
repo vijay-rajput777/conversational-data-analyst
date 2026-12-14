@@ -13,6 +13,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
+  const hasAnswer = messages.some((m) => m.role === 'assistant' && m.status === 'ok');
 
   useEffect(() => {
     void getDatasets()
@@ -27,13 +28,16 @@ export function App() {
     const question = raw.trim();
     if (busy) return;
     if (question.length < 3) return;
+    // Context for follow-ups: the spec of the most recent successful answer.
+    const lastOk = [...messages].reverse().find((m) => m.role === 'assistant' && m.status === 'ok');
+    const previousSpec = lastOk && lastOk.role === 'assistant' && lastOk.status === 'ok' ? lastOk.data.spec : undefined;
     const loadingId = nextId();
     setInput('');
     setBusy(true);
     setMessages((m) => [...m, { id: nextId(), role: 'user', text: question }, { id: loadingId, role: 'assistant', status: 'loading' }]);
     const replace = (msg: ChatMessage) => setMessages((m) => m.map((x) => (x.id === loadingId ? msg : x)));
     try {
-      const { data, meta } = await askQuestion(question);
+      const { data, meta } = await askQuestion(question, previousSpec);
       replace({ id: loadingId, role: 'assistant', status: 'ok', data, meta });
     } catch (err) {
       const error = err instanceof ApiCallError ? err.apiError : { code: 'UNKNOWN', message: 'Something unexpected happened.' };
@@ -51,8 +55,13 @@ export function App() {
   return (
     <div className="app">
       <header>
-        <h1>Conversational Data Analyst</h1>
-        <p className="muted">Ask questions about onboarding applications, transactions and customers.</p>
+        <div className="header-row">
+          <h1>Conversational Data Analyst</h1>
+          {messages.length > 0 && (
+            <button type="button" className="btn btn-ghost" onClick={() => setMessages([])} disabled={busy}>New chat</button>
+          )}
+        </div>
+        <p className="muted">Ask questions about onboarding applications, transactions and customers. Follow-ups like “what about Corporate?” refine the last answer.</p>
       </header>
 
       <main className="chat" aria-live="polite">
@@ -89,7 +98,7 @@ export function App() {
         <input
           value={input}
           onChange={(e) => setInput(e.target.value.slice(0, MAX_LEN))}
-          placeholder="Ask a question, e.g. “Which branches have the highest rejection rate?”"
+          placeholder={hasAnswer ? 'Ask a follow-up, e.g. “what about Corporate?” or “now by region”' : 'Ask a question, e.g. “Which branches have the highest rejection rate?”'}
           aria-label="Your question"
           maxLength={MAX_LEN}
           disabled={busy}

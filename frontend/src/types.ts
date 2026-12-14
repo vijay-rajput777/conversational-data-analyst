@@ -3,7 +3,8 @@ export type CellValue = string | number | null;
 export type Row = Record<string, CellValue>;
 export type VisualizationKind = 'kpi' | 'table' | 'bar' | 'line';
 
-export interface ResultColumn { name: string; label: string; type: 'string' | 'number' | 'date' }
+export type ColumnUnit = 'currency' | 'percent';
+export interface ResultColumn { name: string; label: string; type: 'string' | 'number' | 'date'; unit?: ColumnUnit }
 export interface ChartHint { xKey: string; valueKey: string; seriesKey?: string }
 
 export interface QueryResponseData {
@@ -11,6 +12,7 @@ export interface QueryResponseData {
   answer: string;
   dataset: string;
   rationale: string[];
+  /** Opaque query spec; echoed back to the server as context for follow-up questions. */
   spec: unknown;
   sql: { text: string; params: Array<string | number> };
   result: { columns: ResultColumn[]; rows: Row[]; rowCount: number; truncated: boolean };

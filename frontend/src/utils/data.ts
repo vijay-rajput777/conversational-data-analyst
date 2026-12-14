@@ -1,4 +1,4 @@
-import type { ChartHint, ResultColumn, Row } from '../types';
+import type { ChartHint, ColumnUnit, ResultColumn, Row } from '../types';
 
 export function toCsv(columns: ResultColumn[], rows: Row[]): string {
   const esc = (v: unknown): string => {
@@ -41,4 +41,10 @@ export function pivotForChart(rows: Row[], hint: ChartHint): { data: Array<Recor
 
 export function formatNumber(n: number): string {
   return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+/** Display formatting only: ₹ prefix for money, % suffix for rates. Copied data stays raw numbers. */
+export function formatValue(n: number, unit?: ColumnUnit): string {
+  const s = formatNumber(n);
+  return unit === 'currency' ? `₹${s}` : unit === 'percent' ? `${s}%` : s;
 }
