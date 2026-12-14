@@ -27,6 +27,16 @@ export const TXN_TYPES = ['Deposit', 'Withdrawal', 'Transfer', 'Payment'] as con
 export const CHANNELS = ['Branch', 'Mobile', 'Online', 'ATM'] as const;
 export const RISK_RATINGS = ['Low', 'Medium', 'High'] as const;
 
+/** Must match the branches inserted by db/seed.ts (checked by a test). */
+export const BRANCH_NAMES = [
+  'Delhi Connaught Place', 'Chandigarh Sector 17', 'Jaipur MI Road', 'Chennai T Nagar', 'Bengaluru MG Road',
+  'Hyderabad Banjara Hills', 'Kolkata Park Street', 'Bhubaneswar Station Road', 'Mumbai Nariman Point',
+  'Pune FC Road', 'Ahmedabad CG Road', 'Surat Ring Road',
+] as const;
+export const CITIES = [
+  'Delhi', 'Chandigarh', 'Jaipur', 'Chennai', 'Bengaluru', 'Hyderabad', 'Kolkata', 'Bhubaneswar', 'Mumbai', 'Pune', 'Ahmedabad', 'Surat',
+] as const;
+
 export const CATALOG: readonly DatasetDef[] = [
   {
     name: 'applications',
@@ -37,8 +47,8 @@ export const CATALOG: readonly DatasetDef[] = [
     columns: [
       { name: 'customer_name', label: 'Customer', type: 'string' },
       { name: 'segment', label: 'Segment', type: 'string', values: SEGMENTS },
-      { name: 'branch_name', label: 'Branch', type: 'string' },
-      { name: 'city', label: 'City', type: 'string' },
+      { name: 'branch_name', label: 'Branch', type: 'string', values: BRANCH_NAMES },
+      { name: 'city', label: 'City', type: 'string', values: CITIES },
       { name: 'region', label: 'Region', type: 'string', values: REGIONS },
       { name: 'product', label: 'Product', type: 'string', values: PRODUCTS },
       { name: 'status', label: 'Status', type: 'string', values: APP_STATUSES },
@@ -56,8 +66,8 @@ export const CATALOG: readonly DatasetDef[] = [
     columns: [
       { name: 'customer_name', label: 'Customer', type: 'string' },
       { name: 'segment', label: 'Segment', type: 'string', values: SEGMENTS },
-      { name: 'branch_name', label: 'Branch', type: 'string' },
-      { name: 'city', label: 'City', type: 'string' },
+      { name: 'branch_name', label: 'Branch', type: 'string', values: BRANCH_NAMES },
+      { name: 'city', label: 'City', type: 'string', values: CITIES },
       { name: 'region', label: 'Region', type: 'string', values: REGIONS },
       { name: 'txn_type', label: 'Transaction type', type: 'string', values: TXN_TYPES },
       { name: 'channel', label: 'Channel', type: 'string', values: CHANNELS },
@@ -74,8 +84,8 @@ export const CATALOG: readonly DatasetDef[] = [
     columns: [
       { name: 'customer_name', label: 'Customer', type: 'string' },
       { name: 'segment', label: 'Segment', type: 'string', values: SEGMENTS },
-      { name: 'branch_name', label: 'Branch', type: 'string' },
-      { name: 'city', label: 'City', type: 'string' },
+      { name: 'branch_name', label: 'Branch', type: 'string', values: BRANCH_NAMES },
+      { name: 'city', label: 'City', type: 'string', values: CITIES },
       { name: 'region', label: 'Region', type: 'string', values: REGIONS },
       { name: 'risk_rating', label: 'Risk rating', type: 'string', values: RISK_RATINGS },
       { name: 'joined_at', label: 'Joined date', type: 'date' },
