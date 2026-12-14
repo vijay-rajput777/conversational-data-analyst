@@ -6,6 +6,8 @@ export interface ColumnDef {
   type: ColumnType;
   /** Closed set of allowed values (enum-like string columns). Used for validation and NL matching. */
   values?: readonly string[];
+  /** Monetary amount (shown with the rupee symbol). */
+  currency?: boolean;
 }
 
 export interface DatasetDef {
@@ -53,7 +55,7 @@ export const CATALOG: readonly DatasetDef[] = [
       { name: 'product', label: 'Product', type: 'string', values: PRODUCTS },
       { name: 'status', label: 'Status', type: 'string', values: APP_STATUSES },
       { name: 'submitted_at', label: 'Submitted date', type: 'date' },
-      { name: 'amount_requested', label: 'Amount requested', type: 'number' },
+      { name: 'amount_requested', label: 'Amount requested', type: 'number', currency: true },
       { name: 'processing_days', label: 'Processing days', type: 'number' },
     ],
   },
@@ -72,7 +74,7 @@ export const CATALOG: readonly DatasetDef[] = [
       { name: 'txn_type', label: 'Transaction type', type: 'string', values: TXN_TYPES },
       { name: 'channel', label: 'Channel', type: 'string', values: CHANNELS },
       { name: 'txn_date', label: 'Transaction date', type: 'date' },
-      { name: 'amount', label: 'Amount', type: 'number' },
+      { name: 'amount', label: 'Amount', type: 'number', currency: true },
     ],
   },
   {
@@ -89,7 +91,7 @@ export const CATALOG: readonly DatasetDef[] = [
       { name: 'region', label: 'Region', type: 'string', values: REGIONS },
       { name: 'risk_rating', label: 'Risk rating', type: 'string', values: RISK_RATINGS },
       { name: 'joined_at', label: 'Joined date', type: 'date' },
-      { name: 'balance', label: 'Balance', type: 'number' },
+      { name: 'balance', label: 'Balance', type: 'number', currency: true },
     ],
   },
 ];
@@ -115,4 +117,12 @@ export const SUGGESTED_QUESTIONS: readonly string[] = [
   'Show the top five customers by transaction value',
   'What is the total transaction value?',
   'Average amount requested by product',
+  'Which customers have high risk?',
 ];
+
+/** Columns returned by list questions ("list all customers"). */
+export const DEFAULT_LIST_COLUMNS: Record<DatasetName, readonly string[]> = {
+  customers: ['customer_name', 'segment', 'branch_name', 'risk_rating', 'balance'],
+  applications: ['customer_name', 'segment', 'branch_name', 'product', 'status', 'submitted_at', 'amount_requested'],
+  transactions: ['customer_name', 'txn_type', 'channel', 'txn_date', 'amount', 'branch_name'],
+};

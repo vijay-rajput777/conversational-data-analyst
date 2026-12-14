@@ -1,7 +1,7 @@
 import type { Config } from '../config/env.js';
 import type { Db } from '../db/connection.js';
 import { AppError, SpecValidationError } from '../errors.js';
-import { querySpecSchema, type QueryPlanner, type QueryResponseData } from '../types.js';
+import { querySpecSchema, type QueryPlanner, type QueryResponseData, type QuerySpec } from '../types.js';
 import { compileSpec } from './compiler.js';
 import { executeQuery } from './executor.js';
 import { buildAnswer, buildColumns, chooseVisualization } from './presenter.js';
@@ -9,13 +9,13 @@ import { validateSpec } from './validator.js';
 import { SUGGESTED_QUESTIONS } from '../catalog/catalog.js';
 
 export interface AnalystService {
-  ask(question: string): Promise<{ data: QueryResponseData; planner: string; note?: string }>;
+  ask(question: string, previousSpec?: QuerySpec): Promise<{ data: QueryResponseData; planner: string; note?: string }>;
 }
 
 export function createAnalystService(deps: { db: Db; planner: QueryPlanner; config: Pick<Config, 'MAX_ROWS'> }): AnalystService {
   return {
-    async ask(question) {
-      const plan = await deps.planner.plan(question);
+    async ask(question, previousSpec) {
+      const plan = await deps.planner.plan(question, previousSpec);
       if (plan.kind === 'unsupported') {
         throw new AppError('UNSUPPORTED_QUESTION', 422, plan.reason, undefined, [...SUGGESTED_QUESTIONS.slice(0, 4)]);
       }

@@ -38,7 +38,7 @@ export function createApiRouter(service: AnalystService): Router {
       if (!parsed.success) {
         throw new AppError('INVALID_REQUEST', 400, 'Invalid request.', parsed.error.issues.map((i) => i.message));
       }
-      const { data, planner, note } = await service.ask(parsed.data.question);
+      const { data, planner, note } = await service.ask(parsed.data.question, parsed.data.previousSpec);
       res.json(ok(res, data, { planner, ...(note ? { note } : {}) }));
     } catch (err) {
       next(err);

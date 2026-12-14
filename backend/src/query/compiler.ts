@@ -30,6 +30,8 @@ export function compileSpec(spec: QuerySpec): CompiledQuery {
     groups.push(expr);
   }
 
+  for (const c of spec.columns) selects.push(q(c));
+
   for (const m of spec.metrics) {
     const alias = q(metricAlias(m.fn, m.column, m.value));
     const col = m.column ? q(m.column) : '';

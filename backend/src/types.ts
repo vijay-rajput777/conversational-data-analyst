@@ -35,8 +35,10 @@ export const querySpecSchema = z
           value: z.string().max(64).optional(),
         }),
       )
-      .min(1)
-      .max(3),
+      .max(3)
+      .default([]),
+    /** List mode: return individual rows with these columns (mutually exclusive with metrics/groupBy). */
+    columns: z.array(z.string().max(64)).max(8).default([]),
     groupBy: z
       .array(z.object({ column: z.string().max(64), grain: z.enum(DATE_GRAINS).optional() }))
       .max(2)
@@ -68,6 +70,8 @@ export const askRequestSchema = z
       .trim()
       .min(3, 'question must be at least 3 characters')
       .max(500, 'question must be at most 500 characters'),
+    /** Spec of the previous answer, so follow-ups like "what about SME?" can refine it. Untrusted: re-validated. */
+    previousSpec: querySpecSchema.optional(),
   })
   .strict();
 
@@ -77,15 +81,19 @@ export type PlanResult =
 
 export interface QueryPlanner {
   readonly name: string;
-  plan(question: string): Promise<PlanResult>;
+  plan(question: string, previous?: QuerySpec): Promise<PlanResult>;
 }
 
 export type VisualizationKind = 'kpi' | 'table' | 'bar' | 'line';
+
+export type ColumnUnit = 'currency' | 'percent';
 
 export interface ResultColumn {
   name: string;
   label: string;
   type: ColumnType;
+  /** Presentation hint: currency columns are shown with ₹, percent columns with %. */
+  unit?: ColumnUnit;
 }
 
 export interface ChartHint {

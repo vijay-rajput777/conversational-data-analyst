@@ -1,5 +1,5 @@
 import type { Config } from '../config/env.js';
-import type { PlanResult, QueryPlanner } from '../types.js';
+import type { PlanResult, QueryPlanner, QuerySpec } from '../types.js';
 import { AnthropicPlanner } from './anthropicPlanner.js';
 import { RuleBasedPlanner } from './ruleBasedPlanner.js';
 
@@ -13,12 +13,12 @@ export class FallbackPlanner implements QueryPlanner {
     this.name = `${primary.name}+${fallback.name}`;
   }
 
-  async plan(question: string): Promise<PlanResult> {
+  async plan(question: string, previous?: QuerySpec): Promise<PlanResult> {
     try {
-      return await this.primary.plan(question);
+      return await this.primary.plan(question, previous);
     } catch (err) {
       console.error(`[planner] ${this.primary.name} failed:`, err instanceof Error ? err.message : err);
-      const result = await this.fallback.plan(question);
+      const result = await this.fallback.plan(question, previous);
       return result.kind === 'spec'
         ? { ...result, note: `AI planner unavailable; used ${this.fallback.name} fallback.` }
         : result;

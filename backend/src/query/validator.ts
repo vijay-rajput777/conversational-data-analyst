@@ -43,6 +43,16 @@ export function validateSpec(input: QuerySpec): QuerySpec {
   const dataset: DatasetDef = getDataset(input.dataset);
   const spec: QuerySpec = structuredClone(input);
 
+  const listMode = spec.columns.length > 0;
+  if (!listMode && spec.metrics.length === 0) issues.push('Provide at least one metric, or columns to list');
+  if (listMode && (spec.metrics.length > 0 || spec.groupBy.length > 0)) issues.push('A list query cannot also have metrics or groupBy');
+  const listed = new Set<string>();
+  for (const c of spec.columns) {
+    if (!getColumn(dataset, c)) issues.push(`Unknown column "${c}" in dataset "${dataset.name}"`);
+    if (listed.has(c)) issues.push(`Duplicate column "${c}"`);
+    listed.add(c);
+  }
+
   // Metrics
   const aliases = new Set<string>();
   for (const m of spec.metrics) {
@@ -123,14 +133,17 @@ export function validateSpec(input: QuerySpec): QuerySpec {
   }
 
   // Ordering
-  const outputs = new Set<string>([...groupNames, ...aliases]);
+  const outputs = new Set<string>(listMode ? listed : [...groupNames, ...aliases]);
   for (const o of spec.orderBy) {
     if (!outputs.has(o.by)) issues.push(`Cannot order by "${o.by}". Choose one of: ${[...outputs].join(', ')}`);
   }
 
   if (issues.length) throw new SpecValidationError(issues);
 
-  if (spec.orderBy.length === 0 && spec.groupBy.length > 0) {
+  if (spec.orderBy.length === 0 && listMode) {
+    const numeric = spec.columns.find((c) => getColumn(dataset, c)?.type === 'number');
+    spec.orderBy = numeric ? [{ by: numeric, dir: 'desc' }] : [{ by: spec.columns[0] as string, dir: 'asc' }];
+  } else if (spec.orderBy.length === 0 && spec.groupBy.length > 0) {
     const timeGroup = spec.groupBy.find((g) => g.grain);
     if (timeGroup) spec.orderBy = [{ by: groupAlias(timeGroup.column, timeGroup.grain), dir: 'asc' }];
     else {
