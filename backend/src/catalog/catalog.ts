@@ -1,0 +1,108 @@
+import type { ColumnType, DatasetName } from '../types.js';
+
+export interface ColumnDef {
+  name: string;
+  label: string;
+  type: ColumnType;
+  /** Closed set of allowed values (enum-like string columns). Used for validation and NL matching. */
+  values?: readonly string[];
+}
+
+export interface DatasetDef {
+  name: DatasetName;
+  /** Read-only SQL view the dataset is served from. Never a base table. */
+  view: string;
+  label: string;
+  description: string;
+  /** Default date column for time grouping. */
+  dateColumn?: string;
+  columns: readonly ColumnDef[];
+}
+
+export const SEGMENTS = ['Retail', 'SME', 'Corporate'] as const;
+export const REGIONS = ['North', 'South', 'East', 'West'] as const;
+export const PRODUCTS = ['Savings Account', 'Current Account', 'Credit Card', 'Personal Loan', 'Business Loan'] as const;
+export const APP_STATUSES = ['Approved', 'Rejected', 'Pending'] as const;
+export const TXN_TYPES = ['Deposit', 'Withdrawal', 'Transfer', 'Payment'] as const;
+export const CHANNELS = ['Branch', 'Mobile', 'Online', 'ATM'] as const;
+export const RISK_RATINGS = ['Low', 'Medium', 'High'] as const;
+
+export const CATALOG: readonly DatasetDef[] = [
+  {
+    name: 'applications',
+    view: 'v_applications',
+    label: 'Onboarding applications',
+    description: 'Customer onboarding applications with decision status, product, branch and segment.',
+    dateColumn: 'submitted_at',
+    columns: [
+      { name: 'customer_name', label: 'Customer', type: 'string' },
+      { name: 'segment', label: 'Segment', type: 'string', values: SEGMENTS },
+      { name: 'branch_name', label: 'Branch', type: 'string' },
+      { name: 'city', label: 'City', type: 'string' },
+      { name: 'region', label: 'Region', type: 'string', values: REGIONS },
+      { name: 'product', label: 'Product', type: 'string', values: PRODUCTS },
+      { name: 'status', label: 'Status', type: 'string', values: APP_STATUSES },
+      { name: 'submitted_at', label: 'Submitted date', type: 'date' },
+      { name: 'amount_requested', label: 'Amount requested', type: 'number' },
+      { name: 'processing_days', label: 'Processing days', type: 'number' },
+    ],
+  },
+  {
+    name: 'transactions',
+    view: 'v_transactions',
+    label: 'Transactions',
+    description: 'Customer account transactions with type, channel, amount, branch and segment.',
+    dateColumn: 'txn_date',
+    columns: [
+      { name: 'customer_name', label: 'Customer', type: 'string' },
+      { name: 'segment', label: 'Segment', type: 'string', values: SEGMENTS },
+      { name: 'branch_name', label: 'Branch', type: 'string' },
+      { name: 'city', label: 'City', type: 'string' },
+      { name: 'region', label: 'Region', type: 'string', values: REGIONS },
+      { name: 'txn_type', label: 'Transaction type', type: 'string', values: TXN_TYPES },
+      { name: 'channel', label: 'Channel', type: 'string', values: CHANNELS },
+      { name: 'txn_date', label: 'Transaction date', type: 'date' },
+      { name: 'amount', label: 'Amount', type: 'number' },
+    ],
+  },
+  {
+    name: 'customers',
+    view: 'v_customers',
+    label: 'Customers and branches',
+    description: 'Customer master data joined with branch information, risk rating and balance.',
+    dateColumn: 'joined_at',
+    columns: [
+      { name: 'customer_name', label: 'Customer', type: 'string' },
+      { name: 'segment', label: 'Segment', type: 'string', values: SEGMENTS },
+      { name: 'branch_name', label: 'Branch', type: 'string' },
+      { name: 'city', label: 'City', type: 'string' },
+      { name: 'region', label: 'Region', type: 'string', values: REGIONS },
+      { name: 'risk_rating', label: 'Risk rating', type: 'string', values: RISK_RATINGS },
+      { name: 'joined_at', label: 'Joined date', type: 'date' },
+      { name: 'balance', label: 'Balance', type: 'number' },
+    ],
+  },
+];
+
+const byName = new Map<DatasetName, DatasetDef>(CATALOG.map((d) => [d.name, d]));
+
+export function getDataset(name: DatasetName): DatasetDef {
+  const d = byName.get(name);
+  if (!d) throw new Error(`Unknown dataset ${name}`);
+  return d;
+}
+
+export function getColumn(dataset: DatasetDef, name: string): ColumnDef | undefined {
+  return dataset.columns.find((c) => c.name === name);
+}
+
+export const ALLOWED_VIEWS: ReadonlySet<string> = new Set(CATALOG.map((d) => d.view));
+
+export const SUGGESTED_QUESTIONS: readonly string[] = [
+  'Show monthly onboarding applications by customer segment',
+  'Which branches have the highest rejection rate?',
+  'Compare retail and SME onboarding volumes',
+  'Show the top five customers by transaction value',
+  'What is the total transaction value?',
+  'Average amount requested by product',
+];
