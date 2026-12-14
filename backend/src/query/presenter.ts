@@ -90,7 +90,7 @@ export function buildAnswer(spec: QuerySpec, rows: Row[]): string {
   const minRow = rows.reduce((a, b) => (valueOf(b) < valueOf(a) ? b : a));
   if (timeGrouped) {
     const sumable = m.fn === 'count' || m.fn === 'sum';
-    return `${rows.length} periods returned for ${metric}.${sumable ? ` Overall ${fmt(total)}.` : ''} Peak: ${labelOf(maxRow)} (${fmt(valueOf(maxRow))}${unit}); lowest: ${labelOf(minRow)} (${fmt(valueOf(minRow))}${unit}).`;
+    return `${rows.length} data points returned for ${metric}.${sumable ? ` Overall ${fmt(total)}.` : ''} Peak: ${labelOf(maxRow)} (${fmt(valueOf(maxRow))}${unit}); lowest: ${labelOf(minRow)} (${fmt(valueOf(minRow))}${unit}).`;
   }
   if (rows.length === 1) return `${labelOf(maxRow)} has ${fmt(valueOf(maxRow))}${unit} for ${metric}.`;
   return `Showing ${metric} across ${rows.length} groups. Highest: ${labelOf(maxRow)} (${fmt(valueOf(maxRow))}${unit}); lowest: ${labelOf(minRow)} (${fmt(valueOf(minRow))}${unit}).`;
